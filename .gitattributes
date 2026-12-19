@@ -1,0 +1,6 @@
+# Keep source line endings stable for the single-file build.
+* text=auto eol=lf
+fonts/*-LICENSE.txt -text
+*.jpg binary
+*.webp binary
+*.woff binary

@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#faf9f5">
+<title>Photo library · Folio</title>
+<link rel="icon" type="image/svg+xml" href="./mark.svg">
+<link rel="preload" href="./fonts/fraunces-400.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="./fonts/dm-sans-400.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="./style.css">
+<script src="./stock.js" defer></script>
+<script src="./colour-tools.js" defer></script>
+<script src="./sheet.js" defer></script>
+<script src="./folio.js" defer></script>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.7" cy="10.6" r="7.5"/><path d="m16 16 5.4 5.3"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-sort" viewBox="0 0 24 24"><path d="M3 6h18M3 12h12M3 18h6"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.2"/><rect x="14" y="3" width="7" height="7" rx="1.2"/><rect x="3" y="14" width="7" height="7" rx="1.2"/><rect x="14" y="14" width="7" height="7" rx="1.2"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 5h12M9 12h12M9 19h12M3 5h1m-1 7h1m-1 7h1"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m4.5 12.5 5.2 5.1 10-11.1" stroke-width="2.6"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M3 9V4a1 1 0 0 1 1-1h5m6 0h5a1 1 0 0 1 1 1v5m0 6v5a1 1 0 0 1-1 1h-5m-6 0H4a1 1 0 0 1-1-1v-5"/></symbol>
+  <symbol id="i-compare" viewBox="0 0 24 24"><rect x="2" y="4" width="8" height="16" rx="1.5"/><rect x="14" y="4" width="8" height="16" rx="1.5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M4 12h16"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21 3.9 13C-2.4 6.6 5.7-.7 11 4.7l1 1 1-1C18.3-.7 26.4 6.6 20.1 13Z"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v11m-4-4 4 4 4-4M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></symbol>
+  <symbol id="i-match" viewBox="0 0 24 24"><circle cx="9" cy="12" r="7"/><circle cx="15" cy="12" r="7"/></symbol>
+  <symbol id="i-slide" viewBox="0 0 24 24"><path d="m7 8-4 4 4 4m10-8 4 4-4 4M12 4v16"/></symbol>
+</svg>
+<header class="masthead">
+  <div class="wrap header-row">
+    <a class="brand" href="./" aria-label="Folio home"><img src="mark.svg" width="38" height="38" alt="">Folio</a>
+    <nav aria-label="Collections">
+      <button data-view="library" aria-current="page">Library</button>
+      <button data-view="portfolio">Portfolio</button>
+      <button data-view="references"><span class="long">Reference board</span><span class="short">References</span></button>
+      <button data-view="journal"><span class="long">Field journal</span><span class="short">Journal</span></button>
+    </nav>
+    <div class="search" role="search">
+      <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+      <input id="query" type="search" placeholder="Search photos" aria-label="Search photos by name or subject" autocomplete="off" spellcheck="false" aria-keyshortcuts="/">
+      <kbd aria-hidden="true">/</kbd>
+      <button class="clear-query" aria-label="Clear search" hidden><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <button class="outlined" id="import" aria-label="Add photos" title="Add photos on this device"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span>Add photos</span></button>
+    <input id="files" type="file" hidden multiple accept="image/jpeg,image/png,image/webp,image/avif,image/gif">
+  </div>
+</header>
+<main class="wrap">
+  <div class="intro">
+    <div>
+      <h1 id="title">Photo library</h1>
+      <p id="instruction">Select two or more photos to compare<span class="long"> side by side</span>.</p>
+    </div>
+    <div class="tools">
+      <span class="total" aria-live="polite" id="total">19 photos</span>
+      <div class="filter">
+        <button id="filter" class="outlined" aria-expanded="false" aria-controls="filter-options"><svg class="icon" aria-hidden="true"><use href="#i-filter"/></svg><span>Filter</span><span id="filter-count" hidden></span></button>
+        <div id="filter-options" role="group" aria-label="Filter photos" hidden>
+          <div class="filter-heading"><span>Source</span><button class="underlined" id="reset-filters">Reset</button></div>
+          <div class="source-choices">
+            <button data-source="all" aria-pressed="true">All photos</button>
+            <button data-source="original" aria-pressed="false">Originals</button>
+            <button data-source="stock" aria-pressed="false">Stock photos</button>
+            <button data-source="local" aria-pressed="false">My imports</button>
+          </div>
+          <label><input type="checkbox" id="only-fav"> Favourites only</label>
+          <label><input type="checkbox" id="only-selected"> Selected only</label>
+          <button id="filter-done" class="primary">Done</button>
+        </div>
+      </div>
+      <div class="sort">
+        <button id="sort" class="outlined" aria-expanded="false" aria-controls="sort-options">
+          <svg class="icon" aria-hidden="true"><use href="#i-sort"/></svg>Sort<svg class="icon chevron" aria-hidden="true"><use href="#i-down"/></svg>
+        </button>
+        <div id="sort-options" role="group" aria-label="Sort photos" hidden>
+          <button data-order="gallery" aria-pressed="true">Gallery order</button>
+          <button data-order="asc" aria-pressed="false">Name A–Z</button>
+          <button data-order="desc" aria-pressed="false">Name Z–A</button>
+          <button data-order="selected" aria-pressed="false">Selected first</button>
+        </div>
+      </div>
+      <div class="segment" role="group" aria-label="Gallery layout">
+        <button id="grid" aria-label="Grid view" title="Grid view" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg></button>
+        <button id="list" aria-label="List view" title="List view" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg></button>
+      </div>
+    </div>
+  </div>
+  <div id="match-info" hidden><span id="match-img"></span><div><strong id="match-title"></strong><p>Closest colours and composition first</p></div><button class="underlined" id="end-match">Clear match</button></div>
+  <div id="active-filters" hidden></div>
+  <ul class="gallery" id="gallery" aria-labelledby="title" aria-describedby="instruction"></ul>
+  <div id="empty" hidden>
+    <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+    <h2>No matching photos</h2>
+    <button class="underlined" id="reset-search">Clear search</button>
+  </div>
+  <noscript>Enable JavaScript to select and compare photos.</noscript>
+</main>
+<footer class="tray">
+  <div class="wrap tray-content">
+    <div class="picks" id="picks" role="group" aria-label="Selected photos"></div>
+    <span id="count" role="status" aria-live="polite" aria-atomic="true"></span>
+    <div class="tray-actions">
+      <button class="underlined" id="clear">Clear selection</button>
+      <button class="outlined" id="sheet" aria-label="Download contact sheet" title="Download contact sheet as PNG"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg><span>Contact sheet</span></button>
+      <button class="primary" id="compare" disabled><svg class="icon" aria-hidden="true"><use href="#i-compare"/></svg>Compare</button>
+    </div>
+  </div>
+</footer>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<div id="drop" hidden>Drop photos to add them on this device</div>
+<dialog id="viewer" aria-labelledby="viewer-title">
+  <div class="viewer-head">
+    <h2 id="viewer-title">Compare photos</h2>
+    <div class="viewer-actions">
+      <button id="star-preview" aria-pressed="false" aria-label="Favourite" title="Favourite"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg></button>
+      <button id="toggle-preview" class="outlined" hidden></button>
+      <button id="close-viewer" aria-label="Back to selection" title="Back to selection (Esc)" autofocus><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+  </div>
+  <div id="mode" class="segment text-segment" role="group" aria-label="Comparison mode">
+    <button id="together" aria-pressed="true">Side by side</button><button id="wipe" aria-pressed="false" title="Drag to reveal each image">Slider</button><button id="alone" aria-pressed="false">One at a time</button>
+  </div>
+  <div id="canvases"></div>
+  <div id="reveal" hidden>
+    <div id="layers"></div>
+    <div id="rule"><svg class="icon" aria-hidden="true"><use href="#i-slide"/></svg></div>
+    <input id="split" type="range" min="0" max="100" value="50" aria-label="Reveal left photo" aria-valuetext="50% left photo">
+    <span id="before"></span><span id="after"></span>
+  </div>
+  <div id="inspect" hidden>
+    <div class="meta"><span id="dimensions"></span> <a id="credit" href="#" target="_blank" rel="noopener noreferrer" hidden>Stock · Rawpixel (CC0)</a><button id="forget" class="underlined" hidden>Remove import</button></div>
+    <div class="palette"><div id="swatches" role="group" aria-label="Copy a colour code"></div><output id="hex" aria-live="polite"></output></div>
+    <button class="outlined" id="match"><svg class="icon" aria-hidden="true"><use href="#i-match"/></svg>Find similar</button>
+  </div>
+  <div id="viewer-note" role="status" hidden></div>
+  <div id="switches" role="group" aria-label="Switch photo" hidden></div>
+  <div class="zoom-controls">
+    <button id="minus" aria-label="Zoom out"><svg class="icon" aria-hidden="true"><use href="#i-minus"/></svg></button>
+    <output id="zoom" aria-live="polite">100%</output>
+    <button id="plus" aria-label="Zoom in"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
+    <button class="underlined" id="fit">Fit</button>
+  </div>
+</dialog>
+</body>
+</html>
